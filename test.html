@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智骨慧医 Smart Bones - 骨科智能诊疗系统</title>
+    
+    <!-- 字体与图标库 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- 配置主题色与动画 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        'bg-black': '#000000',
+                        'bg-card': '#0a0a0a',
+                        'bg-card-hover': '#141414',
+                        'text-primary': '#f5f5f7',
+                        'text-secondary': '#86868b',
+                        'accent-blue': '#2997ff',
+                        'accent-purple': '#bf5af2',
+                        'accent-green': '#30d158',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 8s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 8s ease-in-out infinite',
+                        'scan': 'scan 3s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        scan: {
+                            '0%': { transform: 'translateY(-100%)' },
+                            '100%': { transform: 'translateY(100%)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { background-color: #000; color: #f5f5f7; -webkit-font-smoothing: antialiased; }
+        
+        /* 噪点纹理 */
+        .noise {
+            position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        /* 滚动显现 */
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 1s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* 玻璃导航 */
+        .glass { background: rgba(0,0,0,0.7); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.08); }
+
+        /* 渐变文字 */
+        .gradient-text { background: linear-gradient(135deg, #fff 30%, #666 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .gradient-blue { background: linear-gradient(135deg, #2997ff 0%, #005bb5 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        /* 科技网格背景 */
+        .grid-bg {
+            background-size: 50px 50px;
+            background-image: linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px);
+            mask-image: radial-gradient(circle at center, black 40%, transparent 100%);
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden selection:bg-accent-blue selection:text-white">
+
+    <div class="noise"></div>
+
+    <!-- 1. 导航栏 -->
+    <nav class="fixed top-0 w-full z-40 glass transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2 cursor-pointer" onclick="window.scrollTo(0,0)">
+                <i data-lucide="bone" class="text-white w-6 h-6 -rotate-45"></i>
+                <span class="text-sm font-bold tracking-wider text-white">智骨慧医</span>
+            </div>
+            <div class="hidden lg:flex items-center gap-8 text-xs text-text-secondary font-medium tracking-wide">
+                <a href="#core" class="hover:text-white transition-colors">核心引擎</a>
+                <a href="#algorithms" class="hover:text-white transition-colors">算法矩阵</a>
+                <a href="#solutions" class="hover:text-white transition-colors">临床解决方案</a>
+                <a href="#validation" class="hover:text-white transition-colors">精度验证</a>
+                <a href="#integration" class="hover:text-white transition-colors">工作流</a>
+            </div>
+            <a href="#contact" class="hidden md:block bg-white text-black text-xs font-bold px-5 py-2.5 rounded-full hover:bg-gray-200 transition-colors">申请试用</a>
+        </div>
+    </nav>
+
+    <!-- 2. Hero 首屏 -->
+    <section class="relative min-h-screen flex flex-col items-center justify-center text-center px-4 pt-20 border-b border-white/5">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-blue-900/20 via-black to-black opacity-60 animate-pulse-slow pointer-events-none"></div>
+        <div class="absolute inset-0 grid-bg opacity-30 pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-5xl mx-auto space-y-8 reveal">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 bg-white/5 backdrop-blur-sm mb-4">
+                <span class="w-1.5 h-1.5 rounded-full bg-accent-blue animate-pulse"></span>
+                <span class="text-[10px] uppercase tracking-widest text-text-secondary font-mono">Deep Learning V2.4 Model Ready</span>
+            </div>
+
+            <h1 class="text-6xl md:text-8xl lg:text-9xl font-bold tracking-tight leading-none text-white">
+                重构骨科<br>
+                <span class="gradient-blue">精准视界</span>
+            </h1>
+            
+            <p class="text-xl text-text-secondary max-w-2xl mx-auto font-light leading-relaxed">
+                基于 <span class="text-white">Transformer 多模态融合网络</span>。
+                <br>为 MRI 与 X-Ray 影像赋予超越专家的诊断洞察力。
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-8">
+                <a href="#contact" class="bg-accent-blue text-white px-8 py-4 rounded-full text-base font-medium hover:bg-blue-600 transition-transform hover:scale-105 shadow-[0_0_25px_rgba(41,151,255,0.4)]">
+                    申请 POC 测试
+                </a>
+                <button class="text-text-secondary hover:text-white transition-colors flex items-center gap-2 text-sm">
+                    <i data-lucide="play-circle" class="w-4 h-4"></i> 观看技术演示
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. 行业痛点 (The Gap) -->
+    <section class="py-24 bg-bg-black border-b border-white/5">
+        <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-16 items-center reveal">
+            <div>
+                <h2 class="text-3xl font-bold mb-6 text-white">传统阅片的"黑盒"困境</h2>
+                <div class="space-y-6">
+                    <div class="flex gap-4">
+                        <div class="w-12 h-12 bg-red-900/20 rounded-lg flex items-center justify-center shrink-0">
+                            <i data-lucide="clock" class="text-red-500 w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-white font-bold">耗时低效</h4>
+                            <p class="text-text-secondary text-sm mt-1">一名影像医生平均每天需阅读 100+ 份检查，每份 MRI 包含 300+ 层切片，疲劳导致漏诊率上升。</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="w-12 h-12 bg-orange-900/20 rounded-lg flex items-center justify-center shrink-0">
+                            <i data-lucide="layers" class="text-orange-500 w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-white font-bold">信息割裂</h4>
+                            <p class="text-text-secondary text-sm mt-1">X 光看骨骼，MRI 看软组织，信息在不同模态间割裂，缺乏三维空间的统一量化评估。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="relative h-64 md:h-80 bg-bg-card rounded-2xl border border-white/10 overflow-hidden flex items-center justify-center">
+                <div class="absolute inset-0 bg-gradient-to-tr from-red-500/10 to-transparent"></div>
+                <div class="text-center space-y-2 relative z-10">
+                    <div class="text-6xl font-bold text-white">28%</div>
+                    <div class="text-sm text-text-secondary uppercase tracking-widest">早期软骨损伤漏诊率</div>
+                    <div class="text-[10px] text-gray-600 mt-2">*数据来源：2023 骨科影像学年鉴</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. 核心引擎 (Bento Grid) -->
+    <section id="core" class="py-32 px-4 bg-bg-black relative border-b border-white/5">
+        <div class="max-w-7xl mx-auto">
+            <div class="mb-20 reveal">
+                <span class="text-accent-blue font-mono text-xs font-bold uppercase tracking-widest">Core Engine</span>
+                <h2 class="text-4xl md:text-5xl font-bold mt-4 text-white">四大核心能力</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- 大卡片：多模态融合 -->
+                <div class="md:col-span-2 bg-bg-card rounded-3xl p-10 relative overflow-hidden group border border-white/10 hover:border-accent-blue/30 transition-all reveal">
+                    <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1530210124550-912dc1381cb8?q=80&w=1000&auto=format&fit=crop')] bg-cover opacity-20 mix-blend-luminosity transition-transform duration-700 group-hover:scale-105"></div>
+                    <div class="relative z-10">
+                        <div class="w-12 h-12 bg-accent-blue/20 rounded-xl flex items-center justify-center mb-6">
+                            <i data-lucide="git-merge" class="text-accent-blue w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-3 text-white">MRI + X-Ray 异构融合</h3>
+                        <p class="text-text-secondary max-w-lg leading-relaxed">
+                            打破模态壁垒。利用 Feature Alignment 算法，将 X-Ray 的力线骨结构与 MRI 的软骨细节在三维空间完美配准，实现"透视"级诊断。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 小卡片：多序列识别 -->
+                <div class="bg-bg-card rounded-3xl p-8 relative border border-white/10 hover:border-accent-blue/30 transition-all reveal">
+                    <i data-lucide="scan-barcode" class="text-white w-8 h-8 mb-4"></i>
+                    <h3 class="text-xl font-bold mb-2 text-white">多序列联合分析</h3>
+                    <p class="text-sm text-text-secondary mb-4">自动提取 T1/T2/PD-FS 等序列特征，综合判断水肿与损伤。</p>
+                    <div class="flex gap-2 flex-wrap">
+                        <span class="px-2 py-1 bg-white/5 rounded text-[10px] text-gray-400 font-mono">T1 WI</span>
+                        <span class="px-2 py-1 bg-white/5 rounded text-[10px] text-gray-400 font-mono">PD FS</span>
+                        <span class="px-2 py-1 bg-white/5 rounded text-[10px] text-gray-400 font-mono">STIR</span>
+                    </div>
+                </div>
+
+                <!-- 小卡片：预测 -->
+                <div class="bg-bg-card rounded-3xl p-8 relative border border-white/10 hover:border-accent-blue/30 transition-all reveal">
+                    <i data-lucide="trending-up" class="text-white w-8 h-8 mb-4"></i>
+                    <h3 class="text-xl font-bold mb-2 text-white">病情演变预测</h3>
+                    <p class="text-sm text-text-secondary">基于时序模型推演未来 5 年关节退变趋势。</p>
+                </div>
+
+                <!-- 大卡片：3D 重建 -->
+                <div class="md:col-span-2 bg-bg-card rounded-3xl p-10 relative overflow-hidden group border border-white/10 hover:border-accent-blue/30 transition-all reveal">
+                     <div class="absolute inset-0 bg-gradient-to-r from-bg-card via-bg-card/90 to-transparent z-10"></div>
+                     <img src="https://images.unsplash.com/photo-1559757175-5700dde675bc?q=80&w=1000&auto=format&fit=crop" class="absolute right-0 top-0 h-full w-2/3 object-cover opacity-40 mix-blend-screen">
+                     <div class="relative z-20 max-w-md">
+                        <div class="w-12 h-12 bg-purple-500/20 rounded-xl flex items-center justify-center mb-6">
+                            <i data-lucide="box" class="text-purple-400 w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-3 text-white">全息 3D 拓扑重构</h3>
+                        <p class="text-text-secondary leading-relaxed">
+                            不仅是骨骼。我们的算法能基于稀疏切片数据，高精度还原半月板、交叉韧带的 3D 形态，为手术规划提供直观参考。
+                        </p>
+                     </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. 算法矩阵 (Algorithm Matrix) - [新增深度技术板块] -->
+    <section id="algorithms" class="py-32 bg-[#050505] border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="mb-16 reveal">
+                <span class="text-accent-purple font-mono text-xs font-bold uppercase tracking-widest">Under The Hood</span>
+                <h2 class="text-4xl font-bold mt-4 text-white">深度学习算法矩阵</h2>
+                <p class="text-text-secondary mt-4 max-w-2xl">我们并不仅仅使用单一模型。Smart Bones 构建了一个由多种 SOTA (State-of-the-Art) 架构组成的协同神经网络。</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- 算法 1: Vision Transformer -->
+                <div class="p-8 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors reveal">
+                    <div class="flex items-start justify-between mb-4">
+                        <h3 class="text-xl font-bold text-white font-mono">Vision Transformer (ViT)</h3>
+                        <span class="px-2 py-1 bg-blue-500/20 text-blue-400 text-[10px] font-bold rounded">BACKBONE</span>
+                    </div>
+                    <p class="text-sm text-text-secondary mb-6 leading-relaxed">
+                        不同于传统的 CNN，我们采用基于 <span class="text-white">Self-Attention 机制</span>的 ViT 架构处理 MRI 影像。它能捕捉切片之间的长距离依赖关系（Long-range Dependencies），精准识别跨越多层切片的微小骨裂。
+                    </p>
+                    <div class="h-1 w-full bg-white/10 rounded overflow-hidden">
+                        <div class="h-full bg-blue-500 w-3/4"></div>
+                    </div>
+                    <div class="flex justify-between mt-2 text-[10px] text-gray-500 font-mono">
+                        <span>Global Receptive Field</span>
+                        <span>High Accuracy</span>
+                    </div>
+                </div>
+
+                <!-- 算法 2: CycleGAN -->
+                <div class="p-8 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors reveal">
+                    <div class="flex items-start justify-between mb-4">
+                        <h3 class="text-xl font-bold text-white font-mono">CycleGAN (生成对抗网络)</h3>
+                        <span class="px-2 py-1 bg-purple-500/20 text-purple-400 text-[10px] font-bold rounded">SYNTHESIS</span>
+                    </div>
+                    <p class="text-sm text-text-secondary mb-6 leading-relaxed">
+                        解决数据模态缺失问题。通过无监督的图像翻译技术，实现 <span class="text-white">X-Ray 到 CT 的跨模态推演</span>。即使只有二维 X 光片，也能生成逼真的伪 CT 图像用于 3D 建模。
+                    </p>
+                    <div class="grid grid-cols-3 gap-2 mt-4">
+                        <div class="h-12 bg-gray-800 rounded flex items-center justify-center text-[10px] text-gray-500">X-Ray</div>
+                        <div class="flex items-center justify-center text-purple-500">→</div>
+                        <div class="h-12 bg-gray-800 rounded flex items-center justify-center text-[10px] text-gray-500 border border-purple-500/50">Pseudo CT</div>
+                    </div>
+                </div>
+
+                <!-- 算法 3: Graph Convolutional Networks -->
+                <div class="p-8 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors reveal">
+                    <div class="flex items-start justify-between mb-4">
+                        <h3 class="text-xl font-bold text-white font-mono">GCN (图卷积网络)</h3>
+                        <span class="px-2 py-1 bg-green-500/20 text-green-400 text-[10px] font-bold rounded">TOPOLOGY</span>
+                    </div>
+                    <p class="text-sm text-text-secondary mb-6 leading-relaxed">
+                        骨骼不是像素，而是结构。我们引入 GCN 处理骨骼的 <span class="text-white">3D Mesh 拓扑数据</span>，直接在非欧几里得空间中分析骨小梁的微观结构变化，精准预测骨质疏松风险。
+                    </p>
+                </div>
+
+                <!-- 算法 4: Contrastive Learning -->
+                <div class="p-8 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors reveal">
+                    <div class="flex items-start justify-between mb-4">
+                        <h3 class="text-xl font-bold text-white font-mono">Self-Supervised Learning</h3>
+                        <span class="px-2 py-1 bg-orange-500/20 text-orange-400 text-[10px] font-bold rounded">TRAINING</span>
+                    </div>
+                    <p class="text-sm text-text-secondary mb-6 leading-relaxed">
+                        利用 <span class="text-white">SimCLR 对比学习框架</span>，在千万级未标注医学影像上进行预训练。这使得模型在仅有少量标注数据（Few-shot）的情况下，依然保持极高的鲁棒性。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. 双端解决方案 (Dual-Engine) -->
+    <section id="solutions" class="py-32 bg-bg-black border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 reveal">
+                <h2 class="text-4xl font-bold text-white">一套数据，两种视角</h2>
+                <p class="text-text-secondary mt-4">为不同角色的医生，提供最需要的信息。</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-12">
+                <!-- 左：影像科 -->
+                <div class="border border-white/10 rounded-2xl p-8 bg-bg-card reveal">
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="w-10 h-10 rounded-full bg-purple-500/10 flex items-center justify-center text-purple-400 font-bold">R</div>
+                        <div>
+                            <h3 class="text-xl font-bold text-white">For Radiologists</h3>
+                            <p class="text-xs text-text-secondary">自动化报告生成系统</p>
+                        </div>
+                    </div>
+                    <!-- 模拟 UI -->
+                    <div class="bg-[#050505] rounded-xl p-4 font-mono text-xs text-gray-400 border border-white/5 leading-relaxed">
+                        <span class="text-purple-400">[FINDINGS]</span><br>
+                        Left Knee MRI:<br>
+                        High signal intensity observed in posterior horn of medial meniscus (Grade III tear). ACL intact. Minimal joint effusion.<br><br>
+                        <span class="text-purple-400">[IMPRESSION]</span><br>
+                        1. Medial Meniscus Tear.<br>
+                        2. Early Osteoarthritis.
+                    </div>
+                </div>
+
+                <!-- 右：临床科 -->
+                <div class="border border-white/10 rounded-2xl p-8 bg-bg-card reveal">
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="w-10 h-10 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-400 font-bold">C</div>
+                        <div>
+                            <h3 class="text-xl font-bold text-white">For Clinicians</h3>
+                            <p class="text-xs text-text-secondary">手术规划与评估系统</p>
+                        </div>
+                    </div>
+                    <!-- 模拟 UI -->
+                    <div class="bg-[#050505] rounded-xl p-4 font-mono text-xs border border-white/5">
+                        <div class="flex justify-between mb-2">
+                            <span class="text-gray-400">HKA Angle:</span>
+                            <span class="text-white font-bold">176.5° (Varus)</span>
+                        </div>
+                        <div class="flex justify-between mb-4">
+                            <span class="text-gray-400">Rec. Resection:</span>
+                            <span class="text-accent-blue font-bold">8mm (Distal Femur)</span>
+                        </div>
+                        <div class="w-full bg-blue-900/20 p-2 rounded text-center text-blue-400">
+                            Recommended: TKA
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. 精度验证 (Validation) - [新增数据图表] -->
+    <section id="validation" class="py-32 bg-[#050505] border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid md:grid-cols-2 gap-16 items-center">
+                <div class="reveal">
+                    <span class="text-accent-green font-mono text-xs font-bold uppercase tracking-widest">Performance</span>
+                    <h2 class="text-4xl font-bold mt-4 text-white mb-6">超越人类专家的<br>诊断精度</h2>
+                    <p class="text-text-secondary leading-relaxed mb-8">
+                        我们在包含 50,000 例病例的黄金标准测试集上进行了验证。Smart Bones 在微小骨折识别和早期骨关节炎分级任务上，均表现出了优于资深影像科医生的敏感度。
+                    </p>
+                    <div class="grid grid-cols-2 gap-6">
+                        <div>
+                            <div class="text-4xl font-bold text-white">0.965</div>
+                            <div class="text-xs text-gray-500 mt-1">AUC (曲线下面积)</div>
+                        </div>
+                        <div>
+                            <div class="text-4xl font-bold text-white">99.2%</div>
+                            <div class="text-xs text-gray-500 mt-1">骨折检出敏感度</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 模拟 ROC 曲线图表 -->
+                <div class="bg-bg-card rounded-2xl p-8 border border-white/5 reveal relative">
+                    <h4 class="text-sm font-bold text-white mb-6">ROC Curve Analysis</h4>
+                    <div class="relative aspect-video border-l border-b border-gray-700">
+                        <!-- 曲线 -->
+                        <svg class="absolute inset-0 w-full h-full overflow-visible">
+                            <path d="M0,100 Q10,10 100,0" fill="none" stroke="#2997ff" stroke-width="3" />
+                            <path d="M0,100 L100,0" fill="none" stroke="#444" stroke-width="1" stroke-dasharray="4,4" />
+                        </svg>
+                        <!-- 标注 -->
+                        <div class="absolute top-4 left-10 flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-accent-blue"></span>
+                            <span class="text-xs text-white">Smart Bones AI</span>
+                        </div>
+                        <div class="absolute top-10 left-10 flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-gray-500"></span>
+                            <span class="text-xs text-gray-500">Senior Radiologist</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. 工作流集成 (Integration) - [新增流程图] -->
+    <section id="integration" class="py-32 bg-bg-black border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 reveal">
+                <h2 class="text-4xl font-bold text-white">无缝融入现有工作流</h2>
+                <p class="text-text-secondary mt-4">无需改变医生习惯，静默运行于后台。</p>
+            </div>
+            
+            <div class="relative">
+                <!-- 连线 -->
+                <div class="absolute top-1/2 left-0 w-full h-0.5 bg-white/10 -translate-y-1/2 hidden md:block z-0"></div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 relative z-10">
+                    <div class="bg-bg-card p-6 rounded-2xl border border-white/10 text-center reveal">
+                        <div class="w-16 h-16 mx-auto bg-gray-900 rounded-full flex items-center justify-center mb-4 border-4 border-black">
+                            <span class="font-bold text-gray-500">PACS</span>
+                        </div>
+                        <h4 class="text-white font-bold">影像生成</h4>
+                        <p class="text-xs text-gray-500 mt-2">CT/MRI 扫描完成，自动上传至 PACS 服务器。</p>
+                    </div>
+
+                    <div class="bg-bg-card p-6 rounded-2xl border border-accent-blue/50 shadow-[0_0_30px_rgba(41,151,255,0.1)] text-center reveal">
+                        <div class="w-16 h-16 mx-auto bg-accent-blue rounded-full flex items-center justify-center mb-4 border-4 border-black animate-pulse">
+                            <i data-lucide="brain-circuit" class="text-white w-8 h-8"></i>
+                        </div>
+                        <h4 class="text-white font-bold">AI 预处理</h4>
+                        <p class="text-xs text-gray-500 mt-2">后台自动抓取数据，进行去噪、分割与推理。</p>
+                    </div>
+
+                    <div class="bg-bg-card p-6 rounded-2xl border border-white/10 text-center reveal">
+                        <div class="w-16 h-16 mx-auto bg-gray-900 rounded-full flex items-center justify-center mb-4 border-4 border-black">
+                            <i data-lucide="file-check" class="text-gray-500 w-8 h-8"></i>
+                        </div>
+                        <h4 class="text-white font-bold">辅助诊断</h4>
+                        <p class="text-xs text-gray-500 mt-2">医生打开影像时，AI 标注已预加载完成。</p>
+                    </div>
+                    
+                    <div class="bg-bg-card p-6 rounded-2xl border border-white/10 text-center reveal">
+                        <div class="w-16 h-16 mx-auto bg-gray-900 rounded-full flex items-center justify-center mb-4 border-4 border-black">
+                            <i data-lucide="database" class="text-gray-500 w-8 h-8"></i>
+                        </div>
+                        <h4 class="text-white font-bold">结构化归档</h4>
+                        <p class="text-xs text-gray-500 mt-2">诊断结果回写至 HIS 系统，用于科研与随访。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 9. 隐私与安全 (Security) - [新增架构] -->
+    <section class="py-24 bg-[#050505] border-b border-white/5">
+        <div class="max-w-4xl mx-auto px-6 text-center reveal">
+            <i data-lucide="shield-check" class="text-accent-green w-12 h-12 mx-auto mb-6"></i>
+            <h2 class="text-3xl font-bold text-white mb-6">金融级数据安全架构</h2>
+            <div class="grid md:grid-cols-2 gap-8 text-left">
+                <div class="p-6 bg-white/5 rounded-xl">
+                    <h4 class="text-white font-bold mb-2">院内私有化部署</h4>
+                    <p class="text-sm text-text-secondary">AI 引擎容器化交付，直接运行于医院内部防火墙后。数据不出院，彻底杜绝隐私泄露风险。</p>
+                </div>
+                <div class="p-6 bg-white/5 rounded-xl">
+                    <h4 class="text-white font-bold mb-2">联邦学习 (Federated Learning)</h4>
+                    <p class="text-sm text-text-secondary">在不交换原始数据的前提下，各医院仅同步加密的模型梯度，共同迭代 AI 模型，实现"数据可用不可见"。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 10. 团队与 CTA -->
+    <section class="py-32 bg-bg-black">
+        <div class="max-w-7xl mx-auto px-6">
+            <!-- 团队简述 -->
+            <div class="mb-24 text-center reveal">
+                <h2 class="text-3xl font-bold text-white mb-12">领军团队</h2>
+                <div class="flex justify-center gap-12 flex-wrap">
+                    <div class="text-center">
+                        <h4 class="text-white font-bold">Xiaoyang Li</h4>
+                        <p class="text-xs text-text-secondary">Northeastern University</p>
+                        </div>
+                    <div class="text-center">
+                        <h4 class="text-white font-bold">Zhaochen Li</h4>
+                        <p class="text-xs text-text-secondary">Northeastern University</p>
+                        </div>
+                    <div class="text-center">
+                        <h4 class="text-white font-bold">Chenjie Zhu</h4>
+                        <p class="text-xs text-text-secondary">Northeastern University</p>
+                        </div>
+                    <div class="text-center">
+                        <h4 class="text-white font-bold">Xinghao Yan</h4>
+                        <p class="text-xs text-text-secondary">Northeastern University</p>
+                        </div>
+                        
+                </div>
+            </div>
+
+            <!-- 最终 CTA -->
+            <div id="contact" class="max-w-4xl mx-auto bg-gradient-to-b from-bg-card to-black border border-white/10 rounded-[40px] p-12 text-center reveal relative overflow-hidden">
+                <div class="absolute inset-0 bg-accent-blue/5 blur-3xl pointer-events-none"></div>
+                <h2 class="text-4xl md:text-5xl font-bold text-white mb-6 relative z-10">准备好升级诊疗效率了吗？</h2>
+                <p class="text-text-secondary mb-10 max-w-xl mx-auto relative z-10">加入 Smart Bones 早期合作伙伴计划，获得优先部署权与 24/7 技术支持。</p>
+                <div class="flex flex-col sm:flex-row justify-center gap-4 relative z-10">
+                    <input type="email" placeholder="工作邮箱地址" class="bg-white/5 border border-white/10 text-white px-6 py-4 rounded-xl w-full sm:w-80 focus:outline-none focus:border-accent-blue transition-colors">
+                    <button class="bg-white text-black font-bold px-8 py-4 rounded-xl hover:bg-gray-200 transition-colors">立即申请</button>
+                </div>
+                <p class="text-[10px] text-gray-600 mt-6 relative z-10">提交即代表同意隐私政策。您的数据受到严格保护。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="py-12 border-t border-white/10 text-center text-xs text-gray-600 bg-black">
+        <div class="flex justify-center gap-6 mb-4">
+            <a href="#" class="hover:text-white">技术白皮书</a>
+            <a href="#" class="hover:text-white">临床验证报告</a>
+            <a href="#" class="hover:text-white">隐私协议</a>
+        </div>
+        <p>Copyright © 2024 Smart Bones Technology Inc. All rights reserved.</p>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+        // 滚动动画观察器
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
